@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: customerhub-portal
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
