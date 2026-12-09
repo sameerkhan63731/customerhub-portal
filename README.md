@@ -1,48 +1,46 @@
-# CustomerHub Portal
+# CustomerHub
 
-A Java 17 and Spring Boot reference application for customer self-service, support-ticket intake, searchable profiles, and operational reporting.
+A small customer and support-ticket API. You can add customer profiles, search them, open tickets against a customer, and get a summary of how many customers and open tickets there are. I built it as a quick starting point for a self-service portal and kept it to one Spring Boot file with in-memory storage.
 
-> Independent portfolio project based on common enterprise application patterns. It contains no employer code, data, or internal design.
+Side project, no employer code or data.
 
-## Engineering highlights
+Java 17, Spring Boot 3.3, Bean Validation, Actuator, Docker, GitHub Actions.
 
-- Validated profile API with centralized error responses.
-- Case-insensitive customer search across common profile fields.
-- Support-ticket workflow linked to customer records.
-- Dashboard aggregation designed to evolve into SQL-backed reporting.
-- Actuator, tests, Docker, and CI included from day one.
+## What it does
 
-## Service map
+| Method | Path | |
+|---|---|---|
+| POST | `/api/profiles` | Create a profile, or update one if you pass an existing id |
+| GET | `/api/profiles?q=` | Search by name, email or plan (case doesn't matter) |
+| POST | `/api/profiles/{id}/tickets` | Open a ticket for that customer |
+| GET | `/api/dashboard` | Customer count, open tickets, and customers per plan |
 
-```mermaid
-flowchart TD
-  Portal[Customer portal] --> Profiles[Profile API]
-  Portal --> Tickets[Ticket API]
-  Profiles --> Service[Customer service]
-  Tickets --> Service
-  Service --> Reporting[Dashboard projection]
-```
+A few details:
 
-## Run and test
+- Email is validated, name is required, and plan defaults to `STANDARD` if you leave it out.
+- You can't open a ticket for a customer that doesn't exist (404), and a ticket needs a subject (400).
+- Errors go through one `@RestControllerAdvice` so they all come back in the same shape.
+
+## Running it
 
 ```bash
-mvn verify
 mvn spring-boot:run
 ```
 
-## API
+```bash
+curl -X POST localhost:8080/api/profiles -H 'Content-Type: application/json' \
+  -d '{"name":"Asha Rao","email":"asha@example.com","plan":"PREMIUM"}'
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/profiles` | Create or update a customer |
-| GET | `/api/profiles?q=` | Search customer profiles |
-| POST | `/api/profiles/{id}/tickets` | Open a support ticket |
-| GET | `/api/dashboard` | Retrieve operational totals |
+curl 'localhost:8080/api/profiles?q=asha'
+curl localhost:8080/api/dashboard
+```
 
-## Roadmap
+`mvn verify` runs the test, which adds a profile and a ticket and checks the dashboard numbers.
 
-React dashboard, PostgreSQL/JPA, OAuth2 roles, Flyway migrations, cached report projections, export jobs, and Azure deployment templates.
+## Next
 
-## Author
+- PostgreSQL with JPA and Flyway instead of the in-memory maps
+- A small React screen for searching customers and viewing tickets
+- Ticket status changes (open, in progress, closed) and a way to close them
 
-[Sameer Khan Pathan](https://github.com/sameerkhan63731) · [sameerwork.online](https://sameerwork.online)
+Sameer Khan Pathan · [sameerwork.online](https://sameerwork.online)
